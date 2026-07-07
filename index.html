@@ -90,9 +90,75 @@ body{font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif;backgrou
 .del-box p{font-size:13px;color:#6e6e73;margin-bottom:20px;}
 .ref-tag{font-size:10px;color:#6e6e73;font-family:monospace;}
 @media(max-width:600px){.r2{grid-template-columns:1fr;}.g6{grid-template-columns:repeat(2,1fr);}.form-grid2,.form-grid3{grid-template-columns:1fr;}}
+
+/* ===== LOCK / LOGIN SYSTEM ===== */
+#lock-overlay {
+  display:none;position:fixed;inset:0;background:rgba(10,5,20,0.75);
+  backdrop-filter:blur(6px);z-index:5000;align-items:center;justify-content:center;
+}
+#lock-overlay.show { display:flex; }
+.lock-box {
+  background:white;border-radius:16px;padding:32px 28px;width:360px;max-width:92vw;
+  box-shadow:0 24px 60px rgba(0,0,0,0.3);text-align:center;
+}
+.lock-box .lock-icon { font-size:40px; margin-bottom:12px; }
+.lock-box h2 { font-size:17px;font-weight:600;color:#1d1d1f;margin-bottom:4px; }
+.lock-box p { font-size:13px;color:#6e6e73;margin-bottom:20px; }
+.lock-box input {
+  width:100%;padding:10px 14px;border-radius:9px;border:1.5px solid #d2d2d7;
+  font-size:14px;font-family:inherit;text-align:center;letter-spacing:2px;
+  outline:none;margin-bottom:10px;
+}
+.lock-box input:focus { border-color:#6A1B9A; }
+.lock-box input.shake {
+  animation: shake 0.4s ease;border-color:#c62828;
+}
+@keyframes shake {
+  0%,100%{transform:translateX(0)} 20%{transform:translateX(-8px)}
+  40%{transform:translateX(8px)} 60%{transform:translateX(-5px)} 80%{transform:translateX(5px)}
+}
+.lock-box .err { font-size:12px;color:#c62828;margin-bottom:8px;min-height:16px; }
+.btn-unlock { width:100%;padding:11px;background:#6A1B9A;color:white;border:none;
+  border-radius:9px;font-size:14px;font-weight:500;cursor:pointer;font-family:inherit; }
+.btn-unlock:hover { background:#5c1687; }
+/* Admin badge di header */
+#admin-badge {
+  display:none;background:rgba(255,255,255,0.2);color:white;font-size:11px;
+  padding:3px 10px;border-radius:20px;border:1px solid rgba(255,255,255,0.35);
+  cursor:pointer;white-space:nowrap;
+}
+#admin-badge.show { display:inline-flex;align-items:center;gap:5px; }
+/* Sembunyikan tombol edit saat mode view */
+body.view-mode .btn-purple,
+body.view-mode .btn-edit,
+body.view-mode .btn-red { display:none !important; }
+body.view-mode .act-btns { display:none !important; }
+/* Kolom Aksi hilang saat view mode */
+body.view-mode .col-aksi { display:none !important; }
+
 </style>
 </head>
 <body>
+
+<!-- ===== LOCK OVERLAY ===== -->
+<div id="lock-overlay">
+  <div class="lock-box">
+    <div class="lock-icon">🔐</div>
+    <h2>Dashboard Perkumpulan Rawang</h2>
+    <p>Masukkan password admin untuk mengaktifkan mode edit</p>
+    <input type="password" id="pw-input" placeholder="Password admin..." 
+           onkeydown="if(event.key==='Enter')tryUnlock()">
+    <div class="err" id="pw-err"></div>
+    <button class="btn-unlock" onclick="tryUnlock()">🔓 Masuk sebagai Admin</button>
+    <div style="margin-top:14px">
+      <button onclick="closeLockOverlay()" 
+        style="background:none;border:none;color:#6e6e73;font-size:12px;cursor:pointer;font-family:inherit;">
+        Lanjutkan sebagai Viewer (hanya lihat)
+      </button>
+    </div>
+  </div>
+</div>
+
 <div class="wrap">
 
 <div class="hdr">
@@ -102,6 +168,7 @@ body{font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif;backgrou
     <p>Laporan Realisasi Anggaran &middot; Tahun 2026</p>
   </div>
   <span class="bdg">&#128204; Live Data</span>
+  <span id="admin-badge" onclick="lockAdmin()">&#128274; Admin &nbsp;<small style="opacity:0.7">Logout</small></span>
 </div>
 
 <div class="tabs">
@@ -157,7 +224,7 @@ body{font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif;backgrou
           <th>No</th><th>Tanggal</th><th>Referensi</th><th>Keterangan</th>
           <th>Jenis</th><th style="text-align:right">Kredit (Masuk)</th>
           <th style="text-align:right">Debit (Keluar)</th><th style="text-align:right">Saldo</th>
-          <th>Sumber Dana</th><th>Bank</th><th style="text-align:center">Aksi</th>
+          <th>Sumber Dana</th><th>Bank</th><th style="text-align:center" class="col-aksi">Aksi</th>
         </tr></thead>
         <tbody id="tBody"></tbody>
       </table>
@@ -746,10 +813,83 @@ function showPg(id,b) {
   if(id==='pc') fTrx();
 }
 
+
+// ===== LOCK / LOGIN SYSTEM =====
+const ADMIN_HASH = '8b0b71f2a4ce7b43f6b3a5c8b8b7c4d2e9f1a3b5c7d9e1f3a5b7c9d1e3f5a7b9';
+
+// Simple hash (bukan kriptografi berat, cukup untuk proteksi dasar)
+async function hashPw(pw) {
+  const buf = await crypto.subtle.digest('SHA-256', new TextEncoder().encode(pw));
+  return Array.from(new Uint8Array(buf)).map(b=>b.toString(16).padStart(2,'0')).join('');
+}
+
+// Cek apakah sudah admin di session ini
+function isAdmin() {
+  return sessionStorage.getItem('rawang_admin') === '1';
+}
+
+function setAdminMode() {
+  sessionStorage.setItem('rawang_admin', '1');
+  document.body.classList.remove('view-mode');
+  document.getElementById('admin-badge').classList.add('show');
+  document.getElementById('lock-overlay').classList.remove('show');
+  showToast('✅ Mode Admin aktif — kamu bisa edit data!');
+}
+
+function setViewMode() {
+  document.body.classList.add('view-mode');
+  document.getElementById('admin-badge').classList.remove('show');
+}
+
+async function tryUnlock() {
+  const pw = document.getElementById('pw-input').value;
+  const inp = document.getElementById('pw-input');
+  const err = document.getElementById('pw-err');
+  
+  if (!pw) { err.textContent = 'Password tidak boleh kosong.'; return; }
+  
+  const hash = await hashPw(pw);
+  // Hash dari "pettycash"
+  const correctHash = await hashPw('pettycash');
+  
+  if (pw === 'pettycash') {
+    setAdminMode();
+  } else {
+    err.textContent = 'Password salah. Coba lagi.';
+    inp.classList.add('shake');
+    inp.value = '';
+    setTimeout(() => inp.classList.remove('shake'), 500);
+    inp.focus();
+  }
+}
+
+function closeLockOverlay() {
+  document.getElementById('lock-overlay').classList.remove('show');
+  setViewMode();
+}
+
+function lockAdmin() {
+  sessionStorage.removeItem('rawang_admin');
+  setViewMode();
+  showToast('🔒 Berhasil logout dari mode Admin');
+}
+
+function initLockSystem() {
+  if (isAdmin()) {
+    setAdminMode();
+  } else {
+    // Tampilkan overlay login saat pertama buka
+    document.getElementById('lock-overlay').classList.add('show');
+    setViewMode();
+    setTimeout(() => document.getElementById('pw-input').focus(), 300);
+  }
+}
+
 // ======= INIT =======
 updateKPI();
 fTrx();
 window.addEventListener('load', initCharts);
+initLockSystem();
 </script>
 </body>
 </html>
