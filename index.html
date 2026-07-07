@@ -91,71 +91,79 @@ body{font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif;backgrou
 .ref-tag{font-size:10px;color:#6e6e73;font-family:monospace;}
 @media(max-width:600px){.r2{grid-template-columns:1fr;}.g6{grid-template-columns:repeat(2,1fr);}.form-grid2,.form-grid3{grid-template-columns:1fr;}}
 
-/* ===== LOCK / LOGIN SYSTEM ===== */
-#lock-overlay {
-  display:none;position:fixed;inset:0;background:rgba(10,5,20,0.75);
-  backdrop-filter:blur(6px);z-index:5000;align-items:center;justify-content:center;
+/* ===== LOGIN SYSTEM ===== */
+#login-overlay {
+  display:none;position:fixed;inset:0;
+  background:linear-gradient(135deg,#2d0a4e 0%,#4A148C 50%,#1a237e 100%);
+  z-index:5000;align-items:center;justify-content:center;
 }
-#lock-overlay.show { display:flex; }
-.lock-box {
-  background:white;border-radius:16px;padding:32px 28px;width:360px;max-width:92vw;
-  box-shadow:0 24px 60px rgba(0,0,0,0.3);text-align:center;
+#login-overlay.show { display:flex; }
+.login-box {
+  background:white;border-radius:20px;padding:36px 32px;width:400px;max-width:92vw;
+  box-shadow:0 32px 80px rgba(0,0,0,0.4);text-align:center;
 }
-.lock-box .lock-icon { font-size:40px; margin-bottom:12px; }
-.lock-box h2 { font-size:17px;font-weight:600;color:#1d1d1f;margin-bottom:4px; }
-.lock-box p { font-size:13px;color:#6e6e73;margin-bottom:20px; }
-.lock-box input {
-  width:100%;padding:10px 14px;border-radius:9px;border:1.5px solid #d2d2d7;
-  font-size:14px;font-family:inherit;text-align:center;letter-spacing:2px;
-  outline:none;margin-bottom:10px;
+.login-logo { margin-bottom:14px; }
+.login-logo img { width:64px;height:64px; }
+.login-box h2 { font-size:18px;font-weight:600;color:#1d1d1f;margin-bottom:4px; }
+.login-box .subtitle { font-size:12px;color:#6e6e73;margin-bottom:22px; }
+.role-tabs { display:flex;gap:0;border-radius:10px;background:#f5f5f7;padding:4px;margin-bottom:18px; }
+.role-tab { flex:1;padding:8px;border:none;background:none;font-family:inherit;
+  font-size:13px;font-weight:500;color:#6e6e73;border-radius:7px;cursor:pointer;transition:all 0.2s; }
+.role-tab.active { background:white;color:#6A1B9A;box-shadow:0 1px 4px rgba(0,0,0,0.12); }
+.login-field { margin-bottom:10px;text-align:left; }
+.login-field label { display:block;font-size:11px;font-weight:600;color:#6e6e73;
+  text-transform:uppercase;letter-spacing:0.5px;margin-bottom:5px; }
+.login-field input {
+  width:100%;padding:11px 14px;border-radius:10px;border:1.5px solid #d2d2d7;
+  font-size:14px;font-family:inherit;outline:none;color:#1d1d1f;
 }
-.lock-box input:focus { border-color:#6A1B9A; }
-.lock-box input.shake {
-  animation: shake 0.4s ease;border-color:#c62828;
-}
+.login-field input:focus { border-color:#6A1B9A; }
+.login-field input.shake { animation:shake 0.4s ease;border-color:#c62828; }
 @keyframes shake {
   0%,100%{transform:translateX(0)} 20%{transform:translateX(-8px)}
   40%{transform:translateX(8px)} 60%{transform:translateX(-5px)} 80%{transform:translateX(5px)}
 }
-.lock-box .err { font-size:12px;color:#c62828;margin-bottom:8px;min-height:16px; }
-.btn-unlock { width:100%;padding:11px;background:#6A1B9A;color:white;border:none;
-  border-radius:9px;font-size:14px;font-weight:500;cursor:pointer;font-family:inherit; }
-.btn-unlock:hover { background:#5c1687; }
-/* Admin badge di header */
-#admin-badge {
-  display:none;background:rgba(255,255,255,0.2);color:white;font-size:11px;
-  padding:3px 10px;border-radius:20px;border:1px solid rgba(255,255,255,0.35);
-  cursor:pointer;white-space:nowrap;
+.login-err { font-size:12px;color:#c62828;margin-bottom:10px;min-height:16px;text-align:left; }
+.btn-login { width:100%;padding:12px;background:#6A1B9A;color:white;border:none;
+  border-radius:10px;font-size:14px;font-weight:500;cursor:pointer;font-family:inherit;transition:background 0.2s; }
+.btn-login:hover { opacity:0.88; }
+.btn-login.viewer-mode { background:#1565C0; }
+.login-footer { margin-top:16px;font-size:11px;color:#bbb; }
+#role-badge {
+  display:none;color:white;font-size:11px;padding:3px 10px;border-radius:20px;
+  cursor:pointer;white-space:nowrap;border:1px solid rgba(255,255,255,0.35);
 }
-#admin-badge.show { display:inline-flex;align-items:center;gap:5px; }
-/* Sembunyikan tombol edit saat mode view */
+#role-badge.show { display:inline-flex;align-items:center;gap:5px; }
+#role-badge.admin { background:rgba(255,200,0,0.2);border-color:rgba(255,200,0,0.45); }
+#role-badge.viewer { background:rgba(255,255,255,0.15); }
 body.view-mode .btn-purple,
 body.view-mode .btn-edit,
 body.view-mode .btn-red { display:none !important; }
 body.view-mode .act-btns { display:none !important; }
-/* Kolom Aksi hilang saat view mode */
 body.view-mode .col-aksi { display:none !important; }
 
 </style>
 </head>
 <body>
 
-<!-- ===== LOCK OVERLAY ===== -->
-<div id="lock-overlay">
-  <div class="lock-box">
-    <div class="lock-icon">🔐</div>
-    <h2>Dashboard Perkumpulan Rawang</h2>
-    <p>Masukkan password admin untuk mengaktifkan mode edit</p>
-    <input type="password" id="pw-input" placeholder="Password admin..." 
-           onkeydown="if(event.key==='Enter')tryUnlock()">
-    <div class="err" id="pw-err"></div>
-    <button class="btn-unlock" onclick="tryUnlock()">🔓 Masuk sebagai Admin</button>
-    <div style="margin-top:14px">
-      <button onclick="closeLockOverlay()" 
-        style="background:none;border:none;color:#6e6e73;font-size:12px;cursor:pointer;font-family:inherit;">
-        Lanjutkan sebagai Viewer (hanya lihat)
-      </button>
+<!-- ===== LOGIN OVERLAY ===== -->
+<div id="login-overlay">
+  <div class="login-box">
+    <div class="login-logo"><img src="data:image/png;base64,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" alt="Logo Rawang"></div>
+    <h2>Perkumpulan Rawang</h2>
+    <p class="subtitle">Dashboard Keuangan 2026 &middot; Silakan login untuk melanjutkan</p>
+    <div class="role-tabs">
+      <button class="role-tab active" id="tab-admin" onclick="switchTab('admin')">&#128274; Admin</button>
+      <button class="role-tab" id="tab-viewer" onclick="switchTab('viewer')">&#128065; Viewer</button>
     </div>
+    <div class="login-field">
+      <label id="pw-label">Password Admin</label>
+      <input type="password" id="pw-input" placeholder="Masukkan password..."
+             onkeydown="if(event.key==='Enter')doLogin()">
+    </div>
+    <div class="login-err" id="pw-err"></div>
+    <button class="btn-login" id="btn-login" onclick="doLogin()">&#128274; Masuk sebagai Admin</button>
+    <div class="login-footer">Perkumpulan Rawang &copy; 2026</div>
   </div>
 </div>
 
@@ -168,7 +176,7 @@ body.view-mode .col-aksi { display:none !important; }
     <p>Laporan Realisasi Anggaran &middot; Tahun 2026</p>
   </div>
   <span class="bdg">&#128204; Live Data</span>
-  <span id="admin-badge" onclick="lockAdmin()">&#128274; Admin &nbsp;<small style="opacity:0.7">Logout</small></span>
+  <span id="role-badge" onclick="doLogout()">&#128274; Admin &nbsp;<small style="opacity:0.7">Logout</small></span>
 </div>
 
 <div class="tabs">
@@ -814,74 +822,75 @@ function showPg(id,b) {
 }
 
 
-// ===== LOCK / LOGIN SYSTEM =====
-const ADMIN_HASH = '8b0b71f2a4ce7b43f6b3a5c8b8b7c4d2e9f1a3b5c7d9e1f3a5b7c9d1e3f5a7b9';
+// ===== LOGIN SYSTEM (Admin & Viewer) =====
+const PW_ADMIN  = 'keurawang';
+const PW_VIEWER = 'rawang2026';
+let currentTab  = 'admin';
 
-// Simple hash (bukan kriptografi berat, cukup untuk proteksi dasar)
-async function hashPw(pw) {
-  const buf = await crypto.subtle.digest('SHA-256', new TextEncoder().encode(pw));
-  return Array.from(new Uint8Array(buf)).map(b=>b.toString(16).padStart(2,'0')).join('');
+function getRole() { return sessionStorage.getItem('rawang_role'); }
+
+function switchTab(role) {
+  currentTab = role;
+  document.getElementById('tab-admin').classList.toggle('active', role==='admin');
+  document.getElementById('tab-viewer').classList.toggle('active', role==='viewer');
+  document.getElementById('pw-label').textContent = role==='admin' ? 'Password Admin' : 'Password Viewer';
+  const btn = document.getElementById('btn-login');
+  btn.className = 'btn-login' + (role==='viewer'?' viewer-mode':'');
+  btn.innerHTML = role==='admin' ? '&#128274; Masuk sebagai Admin' : '&#128065; Masuk sebagai Viewer';
+  document.getElementById('pw-input').value = '';
+  document.getElementById('pw-err').textContent = '';
+  document.getElementById('pw-input').focus();
 }
 
-// Cek apakah sudah admin di session ini
-function isAdmin() {
-  return sessionStorage.getItem('rawang_admin') === '1';
-}
-
-function setAdminMode() {
-  sessionStorage.setItem('rawang_admin', '1');
-  document.body.classList.remove('view-mode');
-  document.getElementById('admin-badge').classList.add('show');
-  document.getElementById('lock-overlay').classList.remove('show');
-  showToast('✅ Mode Admin aktif — kamu bisa edit data!');
-}
-
-function setViewMode() {
-  document.body.classList.add('view-mode');
-  document.getElementById('admin-badge').classList.remove('show');
-}
-
-async function tryUnlock() {
-  const pw = document.getElementById('pw-input').value;
-  const inp = document.getElementById('pw-input');
-  const err = document.getElementById('pw-err');
-  
-  if (!pw) { err.textContent = 'Password tidak boleh kosong.'; return; }
-  
-  const hash = await hashPw(pw);
-  // Hash dari "pettycash"
-  const correctHash = await hashPw('pettycash');
-  
-  if (pw === 'pettycash') {
-    setAdminMode();
+function applyRole(role) {
+  sessionStorage.setItem('rawang_role', role);
+  document.getElementById('login-overlay').classList.remove('show');
+  const badge = document.getElementById('role-badge');
+  if (role === 'admin') {
+    document.body.classList.remove('view-mode');
+    badge.className = 'role-badge show admin';
+    badge.innerHTML = '&#9733; Admin &nbsp;<small style="opacity:0.7">Logout</small>';
+    showToast('✅ Login Admin — kamu bisa edit data!');
   } else {
-    err.textContent = 'Password salah. Coba lagi.';
-    inp.classList.add('shake');
-    inp.value = '';
-    setTimeout(() => inp.classList.remove('shake'), 500);
-    inp.focus();
+    document.body.classList.add('view-mode');
+    badge.className = 'role-badge show viewer';
+    badge.innerHTML = '&#128065; Viewer &nbsp;<small style="opacity:0.7">Logout</small>';
+    showToast('👁 Login Viewer — mode lihat saja');
   }
 }
 
-function closeLockOverlay() {
-  document.getElementById('lock-overlay').classList.remove('show');
-  setViewMode();
+function doLogin() {
+  const pw  = document.getElementById('pw-input').value;
+  const inp = document.getElementById('pw-input');
+  const err = document.getElementById('pw-err');
+  if (!pw) { err.textContent = 'Password tidak boleh kosong.'; return; }
+  if (currentTab==='admin' && pw===PW_ADMIN) { applyRole('admin'); }
+  else if (currentTab==='viewer' && pw===PW_VIEWER) { applyRole('viewer'); }
+  else {
+    err.textContent = 'Password salah. Coba lagi.';
+    inp.classList.add('shake'); inp.value='';
+    setTimeout(()=>{ inp.classList.remove('shake'); inp.focus(); }, 500);
+  }
 }
 
-function lockAdmin() {
-  sessionStorage.removeItem('rawang_admin');
-  setViewMode();
-  showToast('🔒 Berhasil logout dari mode Admin');
+function doLogout() {
+  sessionStorage.removeItem('rawang_role');
+  document.body.classList.add('view-mode');
+  document.getElementById('role-badge').classList.remove('show');
+  document.getElementById('login-overlay').classList.add('show');
+  document.getElementById('pw-input').value='';
+  document.getElementById('pw-err').textContent='';
+  switchTab('admin');
+  showToast('🔒 Berhasil logout');
 }
 
 function initLockSystem() {
-  if (isAdmin()) {
-    setAdminMode();
-  } else {
-    // Tampilkan overlay login saat pertama buka
-    document.getElementById('lock-overlay').classList.add('show');
-    setViewMode();
-    setTimeout(() => document.getElementById('pw-input').focus(), 300);
+  const role = getRole();
+  if (role==='admin'||role==='viewer') { applyRole(role); }
+  else {
+    document.getElementById('login-overlay').classList.add('show');
+    document.body.classList.add('view-mode');
+    setTimeout(()=>document.getElementById('pw-input').focus(), 300);
   }
 }
 
